@@ -37,6 +37,8 @@ Extensión para **Thunderbird** que trae las **etiquetas de Gmail** al cliente d
 
 En la página de opciones, pulsa **Conectar con Gmail** junto a tu cuenta y autoriza el acceso en la ventana de Google. No hay nada más que configurar.
 
+Google mostrará la pantalla **«Google no ha verificado esta aplicación»**, porque la extensión no ha pasado su proceso de verificación. Pulsa **Avanzado → Ir a Thunder Tags** para continuar. La aplicación admite un máximo de 100 usuarios; si se alcanza, usa un [cliente OAuth propio](#cliente-oauth-de-google).
+
 Empieza entonces la primera sincronización. Con muchos mensajes etiquetados puede tardar unos minutos; el progreso se ve en la misma página.
 
 > **Si aparece «Antes de conectar, indica más abajo tu cliente OAuth de Google»**, el paquete que has instalado no lleva un cliente OAuth integrado (por ejemplo, porque lo has compilado tú). Sigue [Cliente OAuth de Google](#cliente-oauth-de-google) y pega el ID y el secreto en la sección «Cliente OAuth propio».
@@ -72,6 +74,8 @@ Si no la ves en la lista de mensajes: clic en el selector de columnas de la cabe
 
 ## Privacidad
 
+Política completa en [`PRIVACY.md`](PRIVACY.md). En resumen:
+
 - La extensión solo se comunica con `gmail.googleapis.com` y `oauth2.googleapis.com`. No hay servidores intermedios ni telemetría.
 - De cada mensaje se lee únicamente su identificador, su cabecera `Message-ID` y sus etiquetas; nunca el contenido.
 - Los tokens de acceso (y el cliente OAuth propio, si lo indicas) se guardan en el almacenamiento local de la extensión, dentro de tu perfil de Thunderbird. Al **desconectar** una cuenta se revoca el token y se borran sus datos.
@@ -98,6 +102,8 @@ En ambos casos el cliente se crea igual:
 3. En **APIs y servicios → Pantalla de consentimiento de OAuth** configura la aplicación y añade el permiso `https://www.googleapis.com/auth/gmail.modify`:
    - **Interno** (Google Workspace): solo podrán conectarse las cuentas de tu organización, sin avisos ni límites.
    - **Externo**: sirve para cualquier cuenta de Google. Pasa la aplicación a **En producción** para que la autorización no caduque cada 7 días. Mientras Google no verifique la aplicación, al conectar se muestra un aviso de «aplicación no verificada» y hay un máximo de 100 usuarios; quitar ese límite exige la verificación de Google para permisos restringidos.
+   - Para publicar una aplicación externa, Google pide además una URL de página principal y otra de política de privacidad, con su dominio en «Dominios autorizados». Sirven la del repositorio y la de [`PRIVACY.md`](PRIVACY.md), con `github.com` como dominio.
+   - El permiso no aparece en el buscador: pégalo en «Agregar permisos manualmente».
 4. En **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth**, elige el tipo **App de escritorio**.
 5. Copia el **ID de cliente** y el **secreto de cliente**.
 
@@ -116,6 +122,8 @@ El build lee las variables `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` y las inc
   ```
 
 - **En local**: ponlas en un fichero `.env` (ignorado por git) en la raíz del proyecto.
+
+Un cliente recién creado puede tardar desde unos minutos hasta unas horas en estar operativo: un error de OAuth justo después de crearlo puede deberse solo a eso.
 
 Ten en cuenta que cualquiera que descargue el `.xpi` puede leer esas credenciales. Google lo contempla para los clientes de tipo «App de escritorio», cuyo secreto no se considera confidencial: no dan acceso a ningún buzón sin que su dueño lo autorice.
 
