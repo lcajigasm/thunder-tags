@@ -54,5 +54,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "${{ steps.build.outputs.xpi }}" dist/thunder-tags.xpi \
+            "${{ steps.build.outputs.xpi }}" dist/thunder-tags.xpi dist/updates.json \
             --title "Thunder Tags $GITHUB_REF_NAME" --generate-notes

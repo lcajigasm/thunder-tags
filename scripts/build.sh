@@ -48,4 +48,27 @@ fi
 mkdir -p dist
 rm -f "$out"
 (cd "$stage" && zip -r -q -X "$out" . -x '*.DS_Store')
+# Manifiesto de actualizaciones que consulta Thunderbird (update_url del
+# manifest): se publica junto al .xpi en cada release.
+node -e '
+  const fs = require("fs");
+  const [xpi, version, out] = process.argv.slice(1);
+  const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+  const gecko = manifest.browser_specific_settings.gecko;
+  const hash = require("crypto").createHash("sha256").update(fs.readFileSync(xpi)).digest("hex");
+  const repo = new URL(gecko.update_url).pathname.split("/").slice(1, 3).join("/");
+  fs.writeFileSync(out, JSON.stringify({
+    addons: {
+      [gecko.id]: {
+        updates: [{
+          version,
+          update_link: `https://github.com/${repo}/releases/download/v${version}/thunder-tags-${version}.xpi`,
+          update_hash: `sha256:${hash}`,
+          applications: { gecko: { strict_min_version: gecko.strict_min_version } },
+        }],
+      },
+    },
+  }, null, 2) + "\n");
+' "$out" "$version" dist/updates.json
+
 echo "${out#"$PWD"/}"
