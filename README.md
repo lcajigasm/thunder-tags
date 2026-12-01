@@ -1,10 +1,10 @@
 # Thunder Tags
 
-[![Build](https://github.com/luisdrsim/thunder-tags/actions/workflows/build.yml/badge.svg)](https://github.com/luisdrsim/thunder-tags/actions/workflows/build.yml)
+[![Build](https://github.com/lcajigasm/thunder-tags/actions/workflows/build.yml/badge.svg)](https://github.com/lcajigasm/thunder-tags/actions/workflows/build.yml)
 
 Extensión para **Thunderbird** que trae las **etiquetas de Gmail** al cliente de correo: las muestra en la lista de mensajes y en cada correo, y permite **crearlas, editarlas, eliminarlas y asignarlas** sin salir de Thunderbird.
 
-**[⬇ Descargar la última versión (.xpi)](https://github.com/luisdrsim/thunder-tags/releases/latest/download/thunder-tags.xpi)**
+**[⬇ Descargar la última versión (.xpi)](https://github.com/lcajigasm/thunder-tags/releases/latest/download/thunder-tags.xpi)**
 
 ## Qué hace
 
@@ -26,7 +26,7 @@ Extensión para **Thunderbird** que trae las **etiquetas de Gmail** al cliente d
 
 ## Instalación
 
-1. Descarga [`thunder-tags.xpi`](https://github.com/luisdrsim/thunder-tags/releases/latest/download/thunder-tags.xpi) (si el navegador intenta instalarlo, usa *clic derecho → Guardar enlace como…*).
+1. Descarga [`thunder-tags.xpi`](https://github.com/lcajigasm/thunder-tags/releases/latest/download/thunder-tags.xpi) (si el navegador intenta instalarlo, usa *clic derecho → Guardar enlace como…*).
 2. En Thunderbird abre **Herramientas → Complementos y temas**.
 3. Pulsa el engranaje ⚙ → **Instalar complemento desde archivo…** y elige el `.xpi` (o arrástralo a esa ventana).
 4. Acepta los permisos. Se abrirá la página de opciones de la extensión.
