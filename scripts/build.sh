@@ -23,10 +23,21 @@ cp -R manifest.json background.js src shared popup options icons _locales LICENS
 
 if [ -n "${GOOGLE_CLIENT_ID:-}" ] && [ -n "${GOOGLE_CLIENT_SECRET:-}" ]; then
   node -e '
-    const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = process.env;
+    let clientId = process.env.GOOGLE_CLIENT_ID.trim();
+    let clientSecret = process.env.GOOGLE_CLIENT_SECRET.trim();
+    const isId = (v) => /\.apps\.googleusercontent\.com$/.test(v);
+    // Es fácil guardarlos cruzados: si lo están, se colocan bien.
+    if (!isId(clientId) && isId(clientSecret)) {
+      [clientId, clientSecret] = [clientSecret, clientId];
+      console.error("AVISO: GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET estaban intercambiados; se han corregido");
+    }
+    if (!isId(clientId) || isId(clientSecret) || /\s/.test(clientSecret)) {
+      console.error("ERROR: GOOGLE_CLIENT_ID debe terminar en .apps.googleusercontent.com y GOOGLE_CLIENT_SECRET ser el secreto del cliente");
+      process.exit(1);
+    }
     require("fs").writeFileSync(
       process.argv[1],
-      "export const BUILTIN = " + JSON.stringify({ clientId: clientId.trim(), clientSecret: clientSecret.trim() }) + ";\n"
+      "export const BUILTIN = " + JSON.stringify({ clientId, clientSecret }) + ";\n"
     );
   ' "$stage/src/credentials.js"
   echo "Cliente OAuth integrado en el paquete" >&2
