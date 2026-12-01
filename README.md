@@ -6,7 +6,7 @@
 
 A **Thunderbird** extension that brings **Gmail labels** into the mail client: it shows them in the message list and on each message, and lets you **create, edit, delete and apply** them without leaving Thunderbird.
 
-**[⬇ Download the latest release (.xpi)](https://github.com/lcajigasm/thunder-tags/releases/latest/download/thunder-tags.xpi)** · [All releases](https://github.com/lcajigasm/thunder-tags/releases) · [Privacy Policy](PRIVACY.md)
+**[⬇ Download the latest release (.xpi)](https://github.com/lcajigasm/thunder-tags/releases/latest/download/thunder-tags.xpi)** · [All releases](https://github.com/lcajigasm/thunder-tags/releases) · [Website](https://lcajigasm.github.io/thunder-tags/) · [Privacy Policy](https://lcajigasm.github.io/thunder-tags/privacy.html)
 
 Thunder Tags is free, open-source software. It runs entirely on your computer and has no servers of its own: your Google data never leaves your machine except to talk to Google itself. See [how Google user data is used](#use-of-google-user-data).
 
@@ -136,7 +136,7 @@ Either way, the client is created the same way:
 3. Under **APIs & Services → OAuth consent screen**, configure the app and add the scope `https://www.googleapis.com/auth/gmail.modify`:
    - **Internal** (Google Workspace): only accounts in your organization can connect, with no warnings or limits.
    - **External**: works for any Google account. Move the app to **In production** so the authorization does not expire every 7 days. Until Google verifies the app, connecting shows an “unverified app” warning and there is a cap of 100 users; lifting it requires Google's verification for restricted scopes.
-   - To publish an external app, Google also asks for a home page URL and a privacy policy URL, with their domain listed under “Authorized domains”. The repository URL and [`PRIVACY.md`](PRIVACY.md) work, with `github.com` as the domain.
+   - To publish an external app, Google also asks for a home page URL and a privacy policy URL, with their domain listed under “Authorized domains”. This project uses its GitHub Pages site (the `docs/` folder): `https://lcajigasm.github.io/thunder-tags/` and `https://lcajigasm.github.io/thunder-tags/privacy.html`, with `lcajigasm.github.io` as the domain. Google's verification requires proving ownership of that domain in Search Console.
    - The scope does not appear in the search box: paste it under “Manually add scopes”.
 4. Under **APIs & Services → Credentials → Create credentials → OAuth client ID**, choose the **Desktop app** type.
 5. Copy the **client ID** and the **client secret**.
@@ -183,6 +183,7 @@ src/credentials.js   built-in OAuth client (filled in by the build)
 src/gmail.js         Gmail API client
 src/engine.js        cache, sync and Thunderbird tags
 display/             script that shows the label chips on the open message
+docs/                website published with GitHub Pages (home page and privacy policy)
 experiments/cards/   privileged API that draws the label chips on the message list cards
 popup/               the “Labels” button popup
 options/             options page

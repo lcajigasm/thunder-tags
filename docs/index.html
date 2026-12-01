@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thunder Tags – Gmail labels in Thunderbird</title>
+    <meta name="description" content="Thunder Tags is a free, open-source Thunderbird extension to view, create, edit and apply Gmail labels." />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header class="site">
+        <img src="icon.svg" alt="" />
+        <h1>Thunder Tags</h1>
+      </header>
+      <p class="lead">A free, open-source Thunderbird extension that brings your Gmail labels into the mail client: see them on every message, and create, edit and apply them without leaving Thunderbird.</p>
+
+      <div class="actions">
+        <a class="button" href="https://github.com/lcajigasm/thunder-tags/releases/latest/download/thunder-tags.xpi">Download for Thunderbird</a>
+        <a href="https://github.com/lcajigasm/thunder-tags">Source code and documentation</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </div>
+
+      <h2>What Thunder Tags does</h2>
+      <ul>
+        <li><strong>Shows Gmail labels in the message list</strong>, as colored chips with the label name on each message card, or in the Tags column of the table view.</li>
+        <li><strong>Shows Gmail labels on the open message</strong>, as a row of colored chips above the message body.</li>
+        <li><strong>Applies and removes labels</strong> from a button on the message, from the context menu of the message list, or with Thunderbird's own tags.</li>
+        <li><strong>Creates, renames, recolors and deletes labels</strong> from Thunderbird.</li>
+        <li><strong>Syncs both ways</strong>: changes made in Gmail appear in Thunderbird, and changes made in Thunderbird are saved to Gmail.</li>
+      </ul>
+      <p>It requires Thunderbird 128 or later and a Gmail or Google Workspace account set up over IMAP. Installation and usage instructions are in the <a href="https://github.com/lcajigasm/thunder-tags#readme">documentation</a>.</p>
+
+      <section class="panel">
+        <h2>How Thunder Tags uses your Google data</h2>
+        <p>When you click “Connect to Gmail”, Thunder Tags asks Google for one permission:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Permission (OAuth scope)</th><th>Why it is needed</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>https://www.googleapis.com/auth/gmail.modify</code></td>
+                <td>To read which labels each message carries, to add and remove labels on messages, and to create, rename, recolor and delete labels.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>What is accessed:</strong> your list of labels (name, color, visibility); for labeled messages, their Gmail identifier, <code>Message-ID</code> header and label ids; and your email address, to show which account is connected. Message bodies, attachments and contacts are never requested.</li>
+          <li><strong>What it is used for:</strong> only to show your Gmail labels inside Thunderbird and to apply the label changes you make.</li>
+          <li><strong>Where it is stored:</strong> only on your computer, inside your Thunderbird profile. Disconnecting the account revokes access and deletes it.</li>
+          <li><strong>Who it is shared with:</strong> nobody. The extension talks directly to Google and has no servers of its own, no telemetry, no analytics and no advertising. No human can read your data, and it is never used to develop or train AI or machine-learning models.</li>
+        </ul>
+        <p>Thunder Tags' use and transfer of information received from Google APIs to any other app adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+        <p>Read the full <a href="privacy.html">Privacy Policy</a>.</p>
+      </section>
+
+      <footer>
+        Thunder Tags is released under the MIT License and is not affiliated with Google or Mozilla. Gmail is a trademark of Google LLC; Thunderbird is a trademark of the Mozilla Foundation.<br />
+        Questions or problems: <a href="https://github.com/lcajigasm/thunder-tags/issues">github.com/lcajigasm/thunder-tags/issues</a> · <a href="privacy.html">Privacy Policy</a>
+      </footer>
+    </main>
+  </body>
+</html>
