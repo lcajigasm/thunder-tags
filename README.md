@@ -23,7 +23,6 @@ Extensión para **Thunderbird** que trae las **etiquetas de Gmail** al cliente d
 
 - Thunderbird **128 o posterior**.
 - Una cuenta de Gmail o Google Workspace configurada en Thunderbird por **IMAP**.
-- Un **cliente OAuth de Google** propio (gratuito, se crea una vez; ver abajo).
 
 ## Instalación
 
@@ -34,27 +33,16 @@ Extensión para **Thunderbird** que trae las **etiquetas de Gmail** al cliente d
 
 ## Configuración
 
-### 1. Crear el cliente OAuth en Google Cloud
+### 1. Conectar la cuenta
 
-La extensión habla con la API de Gmail en tu nombre, y Google exige que cada aplicación se identifique con un cliente OAuth. No se incluye uno compartido: lo creas tú y las credenciales no salen de tu equipo.
+En la página de opciones, pulsa **Conectar con Gmail** junto a tu cuenta y autoriza el acceso en la ventana de Google. No hay nada más que configurar.
 
-1. Entra en [console.cloud.google.com](https://console.cloud.google.com/) y **crea un proyecto**.
-2. En **APIs y servicios → Biblioteca**, busca **Gmail API** y pulsa **Habilitar**.
-3. En **APIs y servicios → Pantalla de consentimiento de OAuth** configura la aplicación:
-   - **Interno** si usas Google Workspace: solo podrán usarla las cuentas de tu organización y no hay más que hacer.
-   - **Externo** para una cuenta `@gmail.com`: añádete en **Usuarios de prueba**. Mientras la aplicación esté «En pruebas», Google caduca la autorización cada 7 días y habrá que volver a conectar; para evitarlo, pasa la aplicación a **En producción** (para uso personal no hace falta verificarla; Google mostrará un aviso de «aplicación no verificada» al conectar).
-4. En **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth**, elige el tipo **App de escritorio**.
-5. Copia el **ID de cliente** y el **secreto de cliente**.
+Empieza entonces la primera sincronización. Con muchos mensajes etiquetados puede tardar unos minutos; el progreso se ve en la misma página.
 
-### 2. Conectar la cuenta
+> **Si aparece «Antes de conectar, indica más abajo tu cliente OAuth de Google»**, el paquete que has instalado no lleva un cliente OAuth integrado (por ejemplo, porque lo has compilado tú). Sigue [Cliente OAuth de Google](#cliente-oauth-de-google) y pega el ID y el secreto en la sección «Cliente OAuth propio».
 
-1. Abre las opciones de la extensión (**Complementos y temas → Thunder Tags → Opciones**, o «Gestionar etiquetas…» desde cualquier menú de la extensión).
-2. Pega el ID de cliente y el secreto, y pulsa **Guardar**.
-3. En **Cuentas**, pulsa **Conectar con Gmail** junto a la cuenta y autoriza el acceso en la ventana de Google.
+### 2. Mostrar la columna de etiquetas
 
-Empieza la primera sincronización. Con muchos mensajes etiquetados puede tardar unos minutos; el progreso se ve en la misma página.
-
-### 3. Mostrar la columna de etiquetas
 
 Si no la ves en la lista de mensajes: clic en el selector de columnas de la cabecera de la lista → **Etiquetas**.
 
@@ -86,7 +74,7 @@ Si no la ves en la lista de mensajes: clic en el selector de columnas de la cabe
 
 - La extensión solo se comunica con `gmail.googleapis.com` y `oauth2.googleapis.com`. No hay servidores intermedios ni telemetría.
 - De cada mensaje se lee únicamente su identificador, su cabecera `Message-ID` y sus etiquetas; nunca el contenido.
-- Las credenciales OAuth y los tokens se guardan en el almacenamiento local de la extensión, dentro de tu perfil de Thunderbird. Al **desconectar** una cuenta se revoca el token y se borran sus datos.
+- Los tokens de acceso (y el cliente OAuth propio, si lo indicas) se guardan en el almacenamiento local de la extensión, dentro de tu perfil de Thunderbird. Al **desconectar** una cuenta se revoca el token y se borran sus datos.
 
 ## Limitaciones conocidas
 
@@ -95,6 +83,41 @@ Si no la ves en la lista de mensajes: clic en el selector de columnas de la cabe
 - En las etiquetas con más mensajes que el límite configurado, los mensajes más antiguos no se etiquetan y no se detecta que se les quite la etiqueta desde Gmail.
 - Al eliminar una etiqueta por la API no se eliminan sus subetiquetas.
 - Solo cuentas IMAP.
+
+## Cliente OAuth de Google
+
+La extensión habla con la API de Gmail, y Google exige que cada aplicación se identifique con un cliente OAuth. Hay dos formas de aportarlo:
+
+- **Integrado en el paquete** (lo normal): quien publica la extensión lo crea una vez y el build lo incluye, así los usuarios solo pulsan «Conectar con Gmail».
+- **Propio de cada usuario**: en Opciones → «Usar un cliente OAuth propio (avanzado)». Tiene prioridad sobre el integrado.
+
+En ambos casos el cliente se crea igual:
+
+1. Entra en [console.cloud.google.com](https://console.cloud.google.com/) y **crea un proyecto**.
+2. En **APIs y servicios → Biblioteca**, busca **Gmail API** y pulsa **Habilitar**.
+3. En **APIs y servicios → Pantalla de consentimiento de OAuth** configura la aplicación y añade el permiso `https://www.googleapis.com/auth/gmail.modify`:
+   - **Interno** (Google Workspace): solo podrán conectarse las cuentas de tu organización, sin avisos ni límites.
+   - **Externo**: sirve para cualquier cuenta de Google. Pasa la aplicación a **En producción** para que la autorización no caduque cada 7 días. Mientras Google no verifique la aplicación, al conectar se muestra un aviso de «aplicación no verificada» y hay un máximo de 100 usuarios; quitar ese límite exige la verificación de Google para permisos restringidos.
+4. En **APIs y servicios → Credenciales → Crear credenciales → ID de cliente de OAuth**, elige el tipo **App de escritorio**.
+5. Copia el **ID de cliente** y el **secreto de cliente**.
+
+### Integrarlo en el paquete
+
+El build lee las variables `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` y las incluye en el `.xpi`; no se guardan en el repositorio.
+
+- **En el CI**: créalas como *secrets* del repositorio.
+
+  ```bash
+  gh secret set GOOGLE_CLIENT_ID
+  ```
+
+  ```bash
+  gh secret set GOOGLE_CLIENT_SECRET
+  ```
+
+- **En local**: ponlas en un fichero `.env` (ignorado por git) en la raíz del proyecto.
+
+Ten en cuenta que cualquiera que descargue el `.xpi` puede leer esas credenciales. Google lo contempla para los clientes de tipo «App de escritorio», cuyo secreto no se considera confidencial: no dan acceso a ningún buzón sin que su dueño lo autorice.
 
 ## Desarrollo
 
@@ -111,6 +134,7 @@ Para probar sin empaquetar: **Herramientas → Herramientas de desarrollo → De
 manifest.json
 background.js        eventos, menú contextual y mensajes de la interfaz
 src/oauth.js         flujo OAuth 2.0 con PKCE
+src/credentials.js   cliente OAuth integrado (lo rellena el build)
 src/gmail.js         cliente de la API de Gmail
 src/engine.js        caché, sincronización y etiquetas de Thunderbird
 popup/               ventana del botón «Etiquetas»

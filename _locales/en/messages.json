@@ -1,62 +1,179 @@
 {
-  "extName": { "message": "Thunder Tags: Gmail labels" },
-  "extDescription": { "message": "View, create, edit and apply Gmail labels from Thunderbird." },
-  "actionTitle": { "message": "Gmail labels" },
-  "actionLabel": { "message": "Labels" },
-  "menuRoot": { "message": "Gmail labels" },
-  "manageLabels": { "message": "Manage labels…" },
-
-  "filterOrCreate": { "message": "Filter or create a label…" },
-  "popupNoMessages": { "message": "Select or open a message to view and change its labels." },
-  "popupOneMessage": { "message": "1 message" },
-  "popupNMessages": { "message": "$1 messages" },
-  "popupNotConnected": { "message": "This account is not connected to Gmail. Connect it from “Manage labels…”." },
-  "popupFirstSync": { "message": "The first sync is still running; some labels may not be shown yet." },
-  "popupCreate": { "message": "+ Create “$1” and apply it" },
-  "popupNotFound": { "message": "$1 message(s) were not found in Gmail and were left unchanged." },
-
-  "optIntro": { "message": "Gmail labels are shown as native Thunderbird tags: in the “Tags” column of the message list and in the header of each message." },
-  "optCredentials": { "message": "1. Google credentials" },
-  "optCredentialsHelp": { "message": "The extension uses the Gmail API with your own OAuth client, which you only need to create once:" },
-  "optStep1": { "message": "At console.cloud.google.com, create a project and enable “Gmail API”." },
-  "optStep2": { "message": "Configure the OAuth consent screen: “Internal” for a Google Workspace account; otherwise “External”, adding yourself as a test user." },
-  "optStep3": { "message": "Under Credentials, create an “OAuth client ID” of type “Desktop app”." },
-  "optStep4": { "message": "Paste the client ID and secret here, save, and connect your account." },
-  "optClientId": { "message": "Client ID" },
-  "optClientSecret": { "message": "Client secret" },
-  "optAccounts": { "message": "2. Accounts" },
-  "optNoAccounts": { "message": "There are no IMAP accounts set up in Thunderbird." },
-  "optLabels": { "message": "3. Labels" },
-  "optNoLabels": { "message": "This account has no labels yet." },
-  "optNewLabel": { "message": "New label" },
-  "optNestedHint": { "message": "Use “Parent/Child” to create nested labels. To rename, edit the name and press Enter." },
-  "optColor": { "message": "Color" },
-  "optNoColor": { "message": "No color" },
-  "optCountTitle": { "message": "Synced messages with this label" },
-  "optSettings": { "message": "Settings" },
-  "optSyncMinutes": { "message": "Sync every (minutes)" },
-  "optMaxPerLabel": { "message": "Max messages per label (0 = no limit)" },
-  "optPushNative": { "message": "Send changes made with native Thunderbird tags to Gmail" },
-
-  "save": { "message": "Save" },
-  "saved": { "message": "Saved" },
-  "create": { "message": "Create" },
-  "delete": { "message": "Delete" },
-  "connect": { "message": "Connect to Gmail" },
-  "reconnect": { "message": "Reconnect" },
-  "disconnect": { "message": "Disconnect" },
-  "syncNow": { "message": "Sync now" },
-  "confirmDisconnect": { "message": "Disconnect “$1”? Its Gmail labels will be removed from Thunderbird; nothing changes in Gmail." },
-  "confirmDelete": { "message": "Delete the label “$1” from Gmail? Messages are not deleted." },
-  "errMissingCredentials": { "message": "Save the client ID and client secret first." },
-
-  "statusDisconnected": { "message": "Not connected" },
-  "statusReauth": { "message": "Authorization has expired: reconnect the account." },
-  "statusError": { "message": "Error: $1" },
-  "statusLabels": { "message": "Reading labels…" },
-  "statusListing": { "message": "Reading labeled messages… ($1/$2 labels)" },
-  "statusFetching": { "message": "Identifying messages… ($1/$2)" },
-  "statusApplying": { "message": "Applying tags in Thunderbird… ($1/$2 folders)" },
-  "statusPending": { "message": "Waiting for the first sync" },
-  "statusSynced": { "message": "Synced at $1" }
+  "extName": {
+    "message": "Thunder Tags: Gmail labels"
+  },
+  "extDescription": {
+    "message": "View, create, edit and apply Gmail labels from Thunderbird."
+  },
+  "actionTitle": {
+    "message": "Gmail labels"
+  },
+  "actionLabel": {
+    "message": "Labels"
+  },
+  "menuRoot": {
+    "message": "Gmail labels"
+  },
+  "manageLabels": {
+    "message": "Manage labels…"
+  },
+  "filterOrCreate": {
+    "message": "Filter or create a label…"
+  },
+  "popupNoMessages": {
+    "message": "Select or open a message to view and change its labels."
+  },
+  "popupOneMessage": {
+    "message": "1 message"
+  },
+  "popupNMessages": {
+    "message": "$1 messages"
+  },
+  "popupNotConnected": {
+    "message": "This account is not connected to Gmail. Connect it from “Manage labels…”."
+  },
+  "popupFirstSync": {
+    "message": "The first sync is still running; some labels may not be shown yet."
+  },
+  "popupCreate": {
+    "message": "+ Create “$1” and apply it"
+  },
+  "popupNotFound": {
+    "message": "$1 message(s) were not found in Gmail and were left unchanged."
+  },
+  "optIntro": {
+    "message": "Gmail labels are shown as native Thunderbird tags: in the “Tags” column of the message list and in the header of each message."
+  },
+  "optCredentials": {
+    "message": "Own OAuth client"
+  },
+  "optCredentialsHelp": {
+    "message": "This copy of the extension does not include a Google OAuth client, so you need to create your own once:"
+  },
+  "optStep1": {
+    "message": "At console.cloud.google.com, create a project and enable “Gmail API”."
+  },
+  "optStep2": {
+    "message": "Configure the OAuth consent screen: “Internal” for a Google Workspace account; otherwise “External”, adding yourself as a test user."
+  },
+  "optStep3": {
+    "message": "Under Credentials, create an “OAuth client ID” of type “Desktop app”."
+  },
+  "optStep4": {
+    "message": "Paste the client ID and secret here, save, and connect your account."
+  },
+  "optClientId": {
+    "message": "Client ID"
+  },
+  "optClientSecret": {
+    "message": "Client secret"
+  },
+  "optAccounts": {
+    "message": "Accounts"
+  },
+  "optNoAccounts": {
+    "message": "There are no IMAP accounts set up in Thunderbird."
+  },
+  "optLabels": {
+    "message": "Labels"
+  },
+  "optNoLabels": {
+    "message": "This account has no labels yet."
+  },
+  "optNewLabel": {
+    "message": "New label"
+  },
+  "optNestedHint": {
+    "message": "Use “Parent/Child” to create nested labels. To rename, edit the name and press Enter."
+  },
+  "optColor": {
+    "message": "Color"
+  },
+  "optNoColor": {
+    "message": "No color"
+  },
+  "optCountTitle": {
+    "message": "Synced messages with this label"
+  },
+  "optSettings": {
+    "message": "Settings"
+  },
+  "optSyncMinutes": {
+    "message": "Sync every (minutes)"
+  },
+  "optMaxPerLabel": {
+    "message": "Max messages per label (0 = no limit)"
+  },
+  "optPushNative": {
+    "message": "Send changes made with native Thunderbird tags to Gmail"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "create": {
+    "message": "Create"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "connect": {
+    "message": "Connect to Gmail"
+  },
+  "reconnect": {
+    "message": "Reconnect"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "syncNow": {
+    "message": "Sync now"
+  },
+  "confirmDisconnect": {
+    "message": "Disconnect “$1”? Its Gmail labels will be removed from Thunderbird; nothing changes in Gmail."
+  },
+  "confirmDelete": {
+    "message": "Delete the label “$1” from Gmail? Messages are not deleted."
+  },
+  "errMissingCredentials": {
+    "message": "OAuth client missing: enter the client ID and client secret."
+  },
+  "statusDisconnected": {
+    "message": "Not connected"
+  },
+  "statusReauth": {
+    "message": "Authorization has expired: reconnect the account."
+  },
+  "statusError": {
+    "message": "Error: $1"
+  },
+  "statusLabels": {
+    "message": "Reading labels…"
+  },
+  "statusListing": {
+    "message": "Reading labeled messages… ($1/$2 labels)"
+  },
+  "statusFetching": {
+    "message": "Identifying messages… ($1/$2)"
+  },
+  "statusApplying": {
+    "message": "Applying tags in Thunderbird… ($1/$2 folders)"
+  },
+  "statusPending": {
+    "message": "Waiting for the first sync"
+  },
+  "statusSynced": {
+    "message": "Synced at $1"
+  },
+  "optCredentialsHelpBuiltin": {
+    "message": "Optional. If you would rather not use the built-in OAuth client, you can create your own; leave the fields empty to go back to the built-in one:"
+  },
+  "optNeedCreds": {
+    "message": "Before connecting, enter your Google OAuth client below."
+  },
+  "optOwnClient": {
+    "message": "Use my own OAuth client (advanced)"
+  }
 }

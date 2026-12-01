@@ -4,6 +4,7 @@
 
 import { Gmail } from "./gmail.js";
 import * as oauth from "./oauth.js";
+import { BUILTIN } from "./credentials.js";
 
 /** Prefijo de las claves de las etiquetas de Thunderbird que gestiona la extensión. */
 export const PREFIX = "gml_";
@@ -24,6 +25,10 @@ const S = {
   index: new Map(), // accountId → { mids: Map<messageId, Set<gid>>, labels: Map<labelId, label> }
   status: new Map(), // accountId → { phase, done, total, error }
 };
+
+/** Credenciales OAuth en uso: las del usuario si las indicó; si no, las integradas. */
+const hasOwnClient = () => !!(S.settings.clientId && S.settings.clientSecret);
+const creds = () => (hasOwnClient() ? S.settings : BUILTIN);
 
 const listeners = { labelsChanged: () => {} };
 export function onLabelsChanged(fn) {
@@ -162,7 +167,7 @@ async function getToken(accountId, force) {
       accountId,
       (async () => {
         try {
-          const t = await oauth.refresh(S.settings, a.refreshToken);
+          const t = await oauth.refresh(creds(), a.refreshToken);
           a.accessToken = t.accessToken;
           a.expiresAt = t.expiresAt;
           if (t.refreshToken) a.refreshToken = t.refreshToken;
@@ -655,8 +660,8 @@ export async function deleteLabel(accountId, labelId) {
 
 export async function connect(accountId, loginHint) {
   await load();
-  if (!S.settings.clientId || !S.settings.clientSecret) throw new Error("missing_credentials");
-  const t = await oauth.authorize(S.settings, loginHint);
+  if (!creds().clientId || !creds().clientSecret) throw new Error("missing_credentials");
+  const t = await oauth.authorize(creds(), loginHint);
   if (!t.refreshToken) throw new Error("Google did not return a refresh token");
   S.auth[accountId] = { ...t, email: "", needsReauth: false };
   if (!S.caches.has(accountId)) {
@@ -708,7 +713,7 @@ export async function overview() {
   const accounts = (await messenger.accounts.list(false)).filter((a) => a.type === "imap");
   return {
     settings: S.settings,
-    redirectUri: oauth.redirectUri(),
+    builtin: !!(BUILTIN.clientId && BUILTIN.clientSecret),
     accounts: accounts.map((a) => {
       const auth = S.auth[a.id];
       const c = S.caches.get(a.id);

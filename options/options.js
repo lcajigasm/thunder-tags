@@ -192,6 +192,15 @@ function renderLabels(force = false) {
 
 // ------------------------------------------------------------------ general
 
+/** Con cliente integrado, las credenciales propias quedan como opción avanzada. */
+function renderCredentials() {
+  const own = !!(data.settings.clientId && data.settings.clientSecret);
+  $("credHelp").textContent = data.builtin ? t("optCredentialsHelpBuiltin") : t("optCredentialsHelp");
+  if (!data.builtin || own) $("credSection").hidden = false;
+  $("ownClientRow").hidden = !$("credSection").hidden;
+  $("needCreds").hidden = data.builtin || own;
+}
+
 function fillForms() {
   const s = data.settings;
   $("clientId").value = s.clientId;
@@ -203,6 +212,7 @@ function fillForms() {
 
 async function refresh() {
   data = await send("overview");
+  renderCredentials();
   renderAccounts();
   renderLabels();
 }
@@ -234,6 +244,12 @@ $("settings").addEventListener("submit", (e) => {
     });
     flash($("settingsSaved"));
   });
+});
+
+$("showCreds").addEventListener("click", () => {
+  $("credSection").hidden = false;
+  $("ownClientRow").hidden = true;
+  $("clientId").focus();
 });
 
 $("accountSelect").addEventListener("change", (e) => {

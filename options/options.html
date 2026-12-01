@@ -13,8 +13,27 @@
       <p id="error" class="error" hidden></p>
 
       <section>
+        <h2 data-i18n="optAccounts"></h2>
+        <p id="needCreds" class="muted" data-i18n="optNeedCreds" hidden></p>
+        <div id="accounts"></div>
+        <p id="ownClientRow" hidden><button id="showCreds" type="button" class="link" data-i18n="optOwnClient"></button></p>
+      </section>
+
+      <section id="labelsSection" hidden>
+        <h2 data-i18n="optLabels"></h2>
+        <select id="accountSelect" hidden></select>
+        <form id="newLabel" class="row">
+          <button type="button" class="swatch" id="newColor" data-i18n-title="optColor"></button>
+          <input id="newName" type="text" data-i18n-placeholder="optNewLabel" autocomplete="off" />
+          <button class="primary" data-i18n="create"></button>
+        </form>
+        <p class="muted" data-i18n="optNestedHint"></p>
+        <div id="labels"></div>
+      </section>
+
+      <section id="credSection" hidden>
         <h2 data-i18n="optCredentials"></h2>
-        <p class="muted" data-i18n="optCredentialsHelp"></p>
+        <p id="credHelp" class="muted"></p>
         <ol class="muted steps">
           <li data-i18n="optStep1"></li>
           <li data-i18n="optStep2"></li>
@@ -29,23 +48,6 @@
           <span></span>
           <div><button class="primary" data-i18n="save"></button> <span id="credSaved" class="muted"></span></div>
         </form>
-      </section>
-
-      <section>
-        <h2 data-i18n="optAccounts"></h2>
-        <div id="accounts"></div>
-      </section>
-
-      <section id="labelsSection" hidden>
-        <h2 data-i18n="optLabels"></h2>
-        <select id="accountSelect" hidden></select>
-        <form id="newLabel" class="row">
-          <button type="button" class="swatch" id="newColor" data-i18n-title="optColor"></button>
-          <input id="newName" type="text" data-i18n-placeholder="optNewLabel" autocomplete="off" />
-          <button class="primary" data-i18n="create"></button>
-        </form>
-        <p class="muted" data-i18n="optNestedHint"></p>
-        <div id="labels"></div>
       </section>
 
       <section>
