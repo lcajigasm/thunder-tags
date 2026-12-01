@@ -33,7 +33,7 @@
     "message": "Esta cuenta no está conectada a Gmail. Conéctala desde «Gestionar etiquetas…»."
   },
   "popupFirstSync": {
-    "message": "La primera sincronización sigue en curso; puede que aún falten etiquetas por mostrar."
+    "message": "Empezando la primera sincronización…"
   },
   "popupCreate": {
     "message": "+ Crear «$1» y aplicarla"
@@ -187,5 +187,8 @@
   },
   "statsFailed": {
     "message": "$1 no se pudieron etiquetar: $2"
+  },
+  "popupSyncing": {
+    "message": "Sincronizando etiquetas: $1 de $2 mensajes. Las de este correo ya están al día."
   }
 }

@@ -136,13 +136,19 @@ const commands = {
   createLabel: async ({ accountId, name, bg }) => ({ label: await engine.createLabel(accountId, name, bg) }),
   updateLabel: ({ accountId, labelId, name, bg }) => engine.updateLabel(accountId, labelId, { name, bg }),
   deleteLabel: ({ accountId, labelId }) => engine.deleteLabel(accountId, labelId),
-  state: async ({ messageIds }) => engine.stateFor(await getMessages(messageIds)),
+  state: async ({ messageIds }) => {
+    const msgs = await getMessages(messageIds);
+    // Con pocos mensajes se pregunta a Gmail su estado actual.
+    if (msgs.length <= 5) await engine.refreshMessages(msgs).catch((e) => console.warn("Thunder Tags:", e));
+    return engine.stateFor(msgs);
+  },
   // Etiquetas del correo que se está mostrando en la pestaña que pregunta.
   displayedLabels: async (_msg, sender) => {
     const tabId = sender?.tab?.id;
     if (tabId == null) return { labels: [] };
     const shown = (await messenger.messageDisplay.getDisplayedMessages(tabId)).messages || [];
     if (shown.length !== 1) return { labels: [] };
+    await engine.refreshMessages(shown).catch((e) => console.warn("Thunder Tags:", e));
     const state = await engine.stateFor(shown);
     return { labels: (state.labels || []).filter((l) => l.state === "all") };
   },
@@ -177,3 +183,9 @@ messenger.runtime.onInstalled.addListener(async ({ reason }) => {
 
 ensureAlarm().catch(console.error);
 ensureMenus().catch(console.error);
+// Al arrancar (o al despertar el script de fondo) se retoma la sincronización
+// si la última es más antigua que el intervalo configurado.
+engine
+  .load()
+  .then(() => engine.syncAll({ minAgeMs: engine.getSettings().syncMinutes * 60000 }))
+  .catch(console.error);

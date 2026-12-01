@@ -13,7 +13,7 @@ const DEFAULTS = {
   clientId: "",
   clientSecret: "",
   syncMinutes: 5,
-  maxPerLabel: 3000,
+  maxPerLabel: 1000,
   pushNativeTags: true,
 };
 
@@ -194,7 +194,15 @@ async function getToken(accountId, force) {
   return a.accessToken;
 }
 
-const api = (accountId) => new Gmail((force) => getToken(accountId, force));
+// Un cliente por cuenta, para que todas sus peticiones compartan el limitador.
+const clients = new Map();
+function api(accountId) {
+  if (!clients.has(accountId)) clients.set(accountId, new Gmail((force) => getToken(accountId, force)));
+  return clients.get(accountId);
+}
+
+/** Mensajes más recientes primero (los ids de Gmail crecen con el tiempo). */
+const newestFirst = (a, b) => b.length - a.length || (b > a ? 1 : b < a ? -1 : 0);
 
 // ------------------------------------------------ etiquetas de Thunderbird
 
@@ -434,13 +442,13 @@ async function applyMids(accountId, mids) {
 
 const syncing = new Map();
 
-export function syncAccount(accountId, { force = false } = {}) {
+export function syncAccount(accountId, { force = false, minAgeMs = 30000 } = {}) {
   if (syncing.has(accountId)) return syncing.get(accountId);
   const p = keepAlive(async () => {
     await load();
     const c = S.caches.get(accountId);
     if (!c || !S.auth[accountId]) return;
-    if (!force && Date.now() - c.lastSync < 30000) return;
+    if (!force && Date.now() - c.lastSync < minAgeMs) return;
     try {
       await doSync(accountId, c);
     } catch (e) {
@@ -510,31 +518,107 @@ async function doSync(accountId, c) {
     }
   }
 
-  // 3. Los mensajes nuevos necesitan su Message-ID para casarlos con Thunderbird.
-  let done = 0;
-  setStatus(accountId, { phase: "fetching", total: unknown.length });
-  await pool(unknown, 8, async (gid) => {
-    try {
-      const mid = (await g.getMessageId(gid)) || NO_MID;
-      c.msgs[gid] = [mid, [...next.get(gid)]];
-      changed.add(mid);
-    } catch (e) {
-      if (e.status !== 404) throw e;
-    }
-    if (++done % 25 === 0) setStatus(accountId, { phase: "fetching", done, total: unknown.length });
-    if (done % 500 === 0) await saveCache(accountId);
-  });
-
+  // Lo ya conocido queda utilizable desde este momento.
   const first = !c.lastSync;
   if (changed.size || first) c.rev++;
-  if (first) c.pendingFull = true;
+  if (first || !c.stats) c.pendingFull = true;
   c.lastSync = Date.now();
   reindex(accountId);
   await saveCache(accountId);
+
+  // 3. Los mensajes nuevos necesitan su Message-ID para casarlos con
+  //    Thunderbird. Se resuelven por tandas, los más recientes primero, y cada
+  //    tanda se aplica enseguida a las carpetas que se están viendo.
+  unknown.sort(newestFirst);
+  const ix = S.index.get(accountId);
+  const BATCH = 200;
+  let done = 0;
+  setStatus(accountId, { phase: "fetching", total: unknown.length });
+  for (let i = 0; i < unknown.length; i += BATCH) {
+    await pool(unknown.slice(i, i + BATCH), 6, async (gid) => {
+      try {
+        const mid = (await g.getMessageId(gid)) || NO_MID;
+        c.msgs[gid] = [mid, [...next.get(gid)]];
+        changed.add(mid);
+        if (mid !== NO_MID) {
+          if (!ix.mids.has(mid)) ix.mids.set(mid, new Set());
+          ix.mids.get(mid).add(gid);
+        }
+      } catch (e) {
+        if (e.status !== 404) throw e;
+      }
+      if (++done % 20 === 0) setStatus(accountId, { phase: "fetching", done, total: unknown.length });
+    });
+    c.rev++;
+    c.pendingFull = true;
+    await saveCache(accountId);
+    setStatus(accountId, { phase: "fetching", done, total: unknown.length });
+    await reconcileDisplayed(accountId).catch(() => {});
+  }
+
+  c.lastSync = Date.now();
+  await saveCache(accountId);
   setStatus(accountId, {});
-  // Sin datos del último repaso (versiones anteriores) se hace uno completo.
-  if (!c.stats) c.pendingFull = true;
   if (changed.size || c.pendingFull) await applyMids(accountId, changed);
+}
+
+/** Repasa las carpetas que el usuario tiene a la vista en esta cuenta. */
+async function reconcileDisplayed(accountId) {
+  const seen = new Set();
+  for (const tab of await messenger.mailTabs.query({})) {
+    const folder = tab.displayedFolder;
+    if (!folder || folder.accountId !== accountId || seen.has(folder.id)) continue;
+    seen.add(folder.id);
+    await reconcileFolder(accountId, folder);
+  }
+  listeners.messagesChanged();
+}
+
+/**
+ * Pregunta a Gmail las etiquetas actuales de unos pocos mensajes (los que el
+ * usuario tiene abiertos), sin esperar a la sincronización periódica.
+ */
+export async function refreshMessages(msgs) {
+  await load();
+  let changedAny = false;
+  for (const msg of msgs) {
+    const accountId = msg.folder?.accountId;
+    const mid = msg.headerMessageId;
+    const c = S.caches.get(accountId);
+    const ix = S.index.get(accountId);
+    if (!c || !ix || !mid || !ix.labels.size) continue;
+    const g = api(accountId);
+    let gids = [...(ix.mids.get(mid) || [])];
+    if (!gids.length) gids = await g.findByMessageId(mid);
+    let changed = false;
+    for (const gid of gids) {
+      let lids;
+      try {
+        lids = (await g.getLabelIds(gid)).filter((l) => ix.labels.has(l));
+      } catch (e) {
+        if (e.status !== 404) throw e;
+        lids = [];
+      }
+      const old = c.msgs[gid]?.[1] || [];
+      if (sameSet(old, new Set(lids))) continue;
+      changed = true;
+      if (lids.length) {
+        c.msgs[gid] = [mid, lids];
+        if (!ix.mids.has(mid)) ix.mids.set(mid, new Set());
+        ix.mids.get(mid).add(gid);
+      } else {
+        delete c.msgs[gid];
+        ix.mids.get(mid)?.delete(gid);
+      }
+    }
+    if (changed) {
+      changedAny = true;
+      c.rev++;
+      await saveCache(accountId);
+      await fixMessage(accountId, msg);
+    }
+  }
+  return changedAny;
 }
 
 // ----------------------------------------------------- cambios desde Thunderbird
@@ -787,6 +871,7 @@ export async function stateFor(msgs) {
     accountId,
     connected: true,
     synced: !!S.caches.get(accountId).lastSync,
+    status: S.status.get(accountId) || { phase: "idle", done: 0, total: 0, error: "" },
     count: own.length,
     messageIds: own.map((m) => m.id),
     labels: labelsOf(accountId).map((l) => {

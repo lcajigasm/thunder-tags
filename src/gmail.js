@@ -2,6 +2,8 @@
 
 const BASE = "https://gmail.googleapis.com/gmail/v1/users/me/";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MIN_INTERVAL_MS = 30; // ~33 peticiones/s, por debajo del límite de Gmail
+const MAX_ATTEMPTS = 9;
 
 export class GmailError extends Error {
   constructor(status, message, reason) {
@@ -15,6 +17,18 @@ export class Gmail {
   /** @param {(force: boolean) => Promise<string>} getToken */
   constructor(getToken) {
     this.getToken = getToken;
+    this.nextSlot = 0;
+  }
+
+  /**
+   * Reparte las peticiones en el tiempo: Gmail admite 250 unidades de cuota
+   * por segundo y usuario, y casi todas las llamadas cuestan 5.
+   */
+  async throttle() {
+    const now = Date.now();
+    const at = Math.max(now, this.nextSlot);
+    this.nextSlot = at + MIN_INTERVAL_MS;
+    if (at > now) await sleep(at - now);
   }
 
   async req(method, path, { query, body } = {}) {
@@ -32,6 +46,7 @@ export class Gmail {
     for (let attempt = 0; ; attempt++) {
       const token = await this.getToken(force);
       force = false;
+      await this.throttle();
       const res = await fetch(url, {
         method,
         headers: {
@@ -59,8 +74,10 @@ export class Gmail {
         res.status === 429 ||
         res.status >= 500 ||
         (res.status === 403 && /rateLimit/i.test(reason));
-      if (retryable && attempt < 5) {
-        await sleep(Math.min(32000, 1000 * 2 ** attempt) + Math.random() * 500);
+      if (retryable && attempt < MAX_ATTEMPTS) {
+        // Pausa común a todas las peticiones en curso, no solo a esta.
+        const wait = Math.min(60000, 1000 * 2 ** attempt) + Math.random() * 500;
+        this.nextSlot = Math.max(this.nextSlot, Date.now() + wait);
         continue;
       }
       throw new GmailError(res.status, err?.message || res.statusText, reason);
@@ -138,6 +155,14 @@ export class Gmail {
       })
     );
     return h ? h.value.trim().replace(/^<|>$/g, "") : "";
+  }
+
+  /** Ids de las etiquetas que tiene ahora mismo un mensaje de Gmail. */
+  async getLabelIds(gid) {
+    const data = await this.req("GET", `messages/${gid}`, {
+      query: { format: "minimal", fields: "labelIds" },
+    });
+    return data?.labelIds || [];
   }
 
   /** Ids de Gmail de los mensajes con ese Message-ID. */

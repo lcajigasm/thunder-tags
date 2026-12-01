@@ -56,7 +56,14 @@ function render() {
     notice.hidden = false;
     return;
   }
-  if (!state.synced) {
+  const s = state.status || {};
+  if (s.error) {
+    notice.textContent = t("statusError", [s.error]);
+    notice.hidden = false;
+  } else if (s.phase === "fetching" && s.total) {
+    notice.textContent = t("popupSyncing", [String(s.done), String(s.total)]);
+    notice.hidden = false;
+  } else if (!state.synced) {
     notice.textContent = t("popupFirstSync");
     notice.hidden = false;
   }

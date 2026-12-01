@@ -19,6 +19,9 @@ jobs:
       - name: Comprobaciones estáticas
         run: npm run check
 
+      - name: Pruebas
+        run: npm test
+
       - name: La etiqueta coincide con la versión del manifest
         if: startsWith(github.ref, 'refs/tags/v')
         run: |

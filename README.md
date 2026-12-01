@@ -71,7 +71,7 @@ Under the account, the options page shows how many labeled messages Gmail report
 ### Settings
 
 - **Sync every (minutes)**: how often changes made in Gmail are fetched (default: 5). A sync also runs when new mail arrives.
-- **Max messages per label**: how many messages (the most recent ones) are synced per label (default: 3000; `0` = all).
+- **Max messages per label**: how many messages (the most recent ones) are synced per label (default: 1000; `0` = all).
 - **Send changes made with native Thunderbird tags to Gmail**: turn it off if you only want changes made from the extension's own menus to count.
 
 ## How it works

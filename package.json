@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "check": "node scripts/check.mjs",
+    "test": "node scripts/test.mjs",
     "build": "bash scripts/build.sh"
   }
 }

@@ -33,7 +33,7 @@
     "message": "This account is not connected to Gmail. Connect it from “Manage labels…”."
   },
   "popupFirstSync": {
-    "message": "The first sync is still running; some labels may not be shown yet."
+    "message": "Starting the first sync…"
   },
   "popupCreate": {
     "message": "+ Create “$1” and apply it"
@@ -187,5 +187,8 @@
   },
   "statsFailed": {
     "message": "$1 could not be tagged: $2"
+  },
+  "popupSyncing": {
+    "message": "Syncing labels: $1 of $2 messages. This message is already up to date."
   }
 }
