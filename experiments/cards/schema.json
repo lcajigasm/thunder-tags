@@ -1,0 +1,36 @@
+[
+  {
+    "namespace": "ThunderTagsCards",
+    "description": "Pinta las etiquetas de Gmail, con nombre y color, en las tarjetas de la lista de mensajes.",
+    "functions": [
+      {
+        "name": "setLabels",
+        "type": "function",
+        "async": true,
+        "description": "Indica el nombre y los colores de cada etiqueta gestionada.",
+        "parameters": [
+          {
+            "name": "labels",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": { "type": "string" },
+                "name": { "type": "string" },
+                "bg": { "type": "string", "optional": true },
+                "fg": { "type": "string", "optional": true }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "rescan",
+        "type": "function",
+        "async": true,
+        "description": "Busca listas de mensajes nuevas (pestañas o ventanas recién abiertas).",
+        "parameters": []
+      }
+    ]
+  }
+]

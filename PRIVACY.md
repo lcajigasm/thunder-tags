@@ -54,7 +54,7 @@ When you click “Connect to Gmail” you grant the `https://www.googleapis.com/
 - the identifier, `Message-ID` header and labels of labeled messages;
 - your email address, to show which account is connected.
 
-The extension **does not read message bodies, attachments or contacts**.
+The extension **does not read message bodies, attachments or contacts**. No human, including the developers, can read your data, and it is never used to develop or train AI/ML models.
 
 ### How it is used
 

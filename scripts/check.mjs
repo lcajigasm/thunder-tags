@@ -36,6 +36,7 @@ const referenced = [
   manifest.options_ui.page,
   ...Object.values(manifest.icons),
   ...manifest.message_display_scripts.flatMap((s) => s.js),
+  ...Object.values(manifest.experiment_apis).flatMap((e) => [e.schema, e.parent.script]),
 ];
 for (const f of referenced) if (!existsSync(join(root, f))) errors.push(`Manifest: falta ${f}`);
 

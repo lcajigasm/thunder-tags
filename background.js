@@ -50,7 +50,23 @@ async function ensureMenus(force = false) {
   await messenger.storage.session.set({ menuSig: sig });
 }
 
-engine.onLabelsChanged(() => ensureMenus().catch(console.error));
+// Etiquetas con nombre en las tarjetas de la lista (API privilegiada, opcional).
+async function pushCardLabels() {
+  try {
+    await engine.load();
+    await messenger.ThunderTagsCards?.setLabels(engine.tagLabels());
+  } catch (e) {
+    console.warn("Thunder Tags: tarjetas no disponibles", e);
+  }
+}
+const rescanCards = () => setTimeout(() => messenger.ThunderTagsCards?.rescan().catch(() => {}), 1500);
+messenger.tabs.onCreated.addListener(rescanCards);
+messenger.windows.onCreated.addListener(rescanCards);
+
+engine.onLabelsChanged(() => {
+  ensureMenus().catch(console.error);
+  pushCardLabels();
+});
 
 // Avisa a los correos abiertos para que repinten su franja de etiquetas.
 engine.onMessagesChanged(async () => {
@@ -183,6 +199,7 @@ messenger.runtime.onInstalled.addListener(async ({ reason }) => {
 
 ensureAlarm().catch(console.error);
 ensureMenus().catch(console.error);
+pushCardLabels();
 // Al arrancar (o al despertar el script de fondo) se retoma la sincronización
 // si la última es más antigua que el intervalo configurado.
 engine

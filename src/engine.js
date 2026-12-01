@@ -822,6 +822,20 @@ export async function saveSettings(patch) {
 
 export const getSettings = () => S.settings;
 
+/** Nombre y colores de cada etiqueta gestionada, por clave de etiqueta de Thunderbird. */
+export function tagLabels() {
+  const out = new Map();
+  for (const id of Object.keys(S.auth)) {
+    for (const l of labelsOf(id)) {
+      const key = S.tagMap[l.name];
+      if (key && !out.has(key)) {
+        out.set(key, { key, name: l.name, bg: l.color?.backgroundColor, fg: l.color?.textColor });
+      }
+    }
+  }
+  return [...out.values()];
+}
+
 /** Estado completo para la página de opciones. */
 export async function overview() {
   await load();
