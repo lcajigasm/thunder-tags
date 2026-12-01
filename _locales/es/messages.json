@@ -175,5 +175,17 @@
   },
   "optOwnClient": {
     "message": "Usar un cliente OAuth propio (avanzado)"
+  },
+  "statsGmail": {
+    "message": "$1 mensajes con etiquetas en Gmail"
+  },
+  "statsApplied": {
+    "message": "$1 encontrados y etiquetados en Thunderbird (revisados $2 mensajes en $3 carpetas)"
+  },
+  "statsNoId": {
+    "message": "$1 sin identificador"
+  },
+  "statsFailed": {
+    "message": "$1 no se pudieron etiquetar: $2"
   }
 }

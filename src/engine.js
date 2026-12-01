@@ -30,10 +30,18 @@ const S = {
 const hasOwnClient = () => !!(S.settings.clientId && S.settings.clientSecret);
 const creds = () => (hasOwnClient() ? S.settings : BUILTIN);
 
-const listeners = { labelsChanged: () => {} };
+const listeners = { labelsChanged: () => {}, messagesChanged: () => {} };
 export function onLabelsChanged(fn) {
   listeners.labelsChanged = fn;
 }
+export function onMessagesChanged(fn) {
+  listeners.messagesChanged = fn;
+}
+
+/** Valor que marca en la caché un mensaje de Gmail sin cabecera Message-ID. */
+const NO_MID = "-";
+const withTimeout = (promise, ms) =>
+  Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))]);
 
 // ---------------------------------------------------------------- utilidades
 
@@ -138,7 +146,7 @@ function reindex(accountId) {
   const c = S.caches.get(accountId);
   const mids = new Map();
   for (const [gid, [mid]] of Object.entries(c.msgs)) {
-    if (!mid) continue;
+    if (!mid || mid === NO_MID) continue;
     if (!mids.has(mid)) mids.set(mid, new Set());
     mids.get(mid).add(gid);
   }
@@ -312,32 +320,45 @@ async function setLabels(accountId, labels) {
   }
 }
 
-/** Ajusta las etiquetas gestionadas de un mensaje de Thunderbird. */
-async function fixMessage(accountId, msg) {
+/**
+ * Ajusta las etiquetas gestionadas de un mensaje de Thunderbird.
+ * Si se pasa `stats`, acumula en él el resultado.
+ */
+async function fixMessage(accountId, msg, stats) {
   const want = desiredKeys(accountId, msg.headerMessageId);
   const cur = msg.tags || [];
   const mine = cur.filter((k) => k.startsWith(PREFIX));
+  if (stats && want.size) stats.matched++;
   if (sameSet(mine, want)) return false;
   try {
-    await messenger.messages.update(msg.id, {
-      tags: [...cur.filter((k) => !k.startsWith(PREFIX)), ...want],
-    });
+    await withTimeout(
+      messenger.messages.update(msg.id, {
+        tags: [...cur.filter((k) => !k.startsWith(PREFIX)), ...want],
+      }),
+      15000
+    );
+    if (stats) stats.updated++;
     return true;
   } catch (e) {
     console.warn("Thunder Tags: no se pudo etiquetar el mensaje", msg.id, e);
+    if (stats) {
+      stats.failed++;
+      stats.error = String(e?.message || e);
+    }
     return false;
   }
 }
 
 const folderSeen = new Map(); // folderId → rev de la caché con que se repasó
 
-async function reconcileFolder(accountId, folder) {
+async function reconcileFolder(accountId, folder, stats) {
   if (!folder?.id || folder.isVirtual || folder.isUnified || folder.isTag || folder.isRoot) return;
   const c = S.caches.get(accountId);
   if (!c?.lastSync) return;
   const rev = c.rev;
   for await (const msg of drain(messenger.messages.list(folder.id))) {
-    await fixMessage(accountId, msg);
+    if (stats) stats.scanned++;
+    await fixMessage(accountId, msg, stats);
   }
   folderSeen.set(folder.id, rev);
 }
@@ -364,19 +385,24 @@ function reconcileAccount(accountId) {
           stack.push(...(f.subFolders || []));
         }
         let done = 0;
+        const stats = { folders: folders.length, scanned: 0, matched: 0, updated: 0, failed: 0, error: "" };
         for (const f of folders) {
           setStatus(accountId, { phase: "applying", done: done++, total: folders.length });
           try {
-            await reconcileFolder(accountId, f);
+            await reconcileFolder(accountId, f, stats);
           } catch (e) {
             console.warn("Thunder Tags: carpeta no repasada", f.path, e);
+            stats.failed++;
+            stats.error = `${f.path}: ${e?.message || e}`;
           }
         }
         const c = S.caches.get(accountId);
         if (c) {
           c.pendingFull = false;
+          c.stats = stats;
           await saveCache(accountId);
         }
+        listeners.messagesChanged();
       } while (entry.again);
     } finally {
       reconciling.delete(accountId);
@@ -393,7 +419,7 @@ async function applyMids(accountId, mids) {
   if (!c) return;
   if (c.pendingFull || mids.size > 20) return reconcileAccount(accountId);
   for (const mid of mids) {
-    if (!mid) continue;
+    if (!mid || mid === NO_MID) continue;
     try {
       const list = messenger.messages.query({ accountId, headerMessageId: mid });
       for await (const msg of drain(list)) await fixMessage(accountId, msg);
@@ -401,6 +427,7 @@ async function applyMids(accountId, mids) {
       console.warn("Thunder Tags: búsqueda fallida", mid, e);
     }
   }
+  if (mids.size) listeners.messagesChanged();
 }
 
 // ------------------------------------------------------------ sincronización
@@ -469,7 +496,8 @@ async function doSync(accountId, c) {
   const unknown = [];
   for (const [gid, set] of next) {
     const old = c.msgs[gid];
-    if (!old) unknown.push(gid);
+    // Sin Message-ID guardado (versiones anteriores) se vuelve a pedir.
+    if (!old || !old[0]) unknown.push(gid);
     else if (!sameSet(old[1], set)) {
       old[1] = [...set];
       changed.add(old[0]);
@@ -487,7 +515,7 @@ async function doSync(accountId, c) {
   setStatus(accountId, { phase: "fetching", total: unknown.length });
   await pool(unknown, 8, async (gid) => {
     try {
-      const mid = await g.getMessageId(gid);
+      const mid = (await g.getMessageId(gid)) || NO_MID;
       c.msgs[gid] = [mid, [...next.get(gid)]];
       changed.add(mid);
     } catch (e) {
@@ -504,6 +532,8 @@ async function doSync(accountId, c) {
   reindex(accountId);
   await saveCache(accountId);
   setStatus(accountId, {});
+  // Sin datos del último repaso (versiones anteriores) se hace uno completo.
+  if (!c.stats) c.pendingFull = true;
   if (changed.size || c.pendingFull) await applyMids(accountId, changed);
 }
 
@@ -553,6 +583,7 @@ export async function modifyMessages(accountId, msgs, addIds, removeIds) {
   await saveCache(accountId);
 
   for (const m of msgs) await fixMessage(accountId, m);
+  listeners.messagesChanged();
   // Las copias del mensaje en otras carpetas se ajustan en segundo plano.
   applyMids(accountId, new Set(gidToMid.values())).catch(() => {});
   return { notFound };
@@ -729,6 +760,14 @@ export async function overview() {
         gmailEmail: auth?.email || "",
         needsReauth: !!auth?.needsReauth,
         lastSync: c?.lastSync || 0,
+        stats: c
+          ? {
+              ...(c.stats || {}),
+              gmail: S.index.get(a.id)?.mids.size || 0,
+              noId: Object.values(c.msgs).filter(([mid]) => !mid || mid === NO_MID).length,
+              applied: !!c.stats,
+            }
+          : null,
         status: S.status.get(a.id) || { phase: syncing.has(a.id) ? "labels" : "idle", done: 0, total: 0, error: "" },
         labels: (c?.labels || []).map((l) => ({ ...l, count: counts[l.id] || 0 })),
       };

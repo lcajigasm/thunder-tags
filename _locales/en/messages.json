@@ -175,5 +175,17 @@
   },
   "optOwnClient": {
     "message": "Use my own OAuth client (advanced)"
+  },
+  "statsGmail": {
+    "message": "$1 labeled messages in Gmail"
+  },
+  "statsApplied": {
+    "message": "$1 found and tagged in Thunderbird (checked $2 messages in $3 folders)"
+  },
+  "statsNoId": {
+    "message": "$1 without an identifier"
+  },
+  "statsFailed": {
+    "message": "$1 could not be tagged: $2"
   }
 }

@@ -11,7 +11,7 @@ const walk = (dir) =>
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 
-const sources = ["background.js", "src", "shared", "popup", "options"].flatMap((p) => {
+const sources = ["background.js", "src", "shared", "popup", "options", "display"].flatMap((p) => {
   const full = join(root, p);
   return statSync(full).isDirectory() ? walk(full) : [full];
 });
@@ -35,6 +35,7 @@ const referenced = [
   manifest.message_display_action.default_icon,
   manifest.options_ui.page,
   ...Object.values(manifest.icons),
+  ...manifest.message_display_scripts.flatMap((s) => s.js),
 ];
 for (const f of referenced) if (!existsSync(join(root, f))) errors.push(`Manifest: falta ${f}`);
 

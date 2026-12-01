@@ -124,10 +124,19 @@ export class Gmail {
 
   /** Cabecera Message-ID (sin < >) de un mensaje de Gmail. */
   async getMessageId(gid) {
-    const data = await this.req("GET", `messages/${gid}`, {
-      query: { format: "metadata", metadataHeaders: "Message-ID" },
-    });
-    const h = (data.payload?.headers || []).find((x) => x.name.toLowerCase() === "message-id");
+    const find = (data) =>
+      (data.payload?.headers || []).find((x) => x.name.toLowerCase() === "message-id");
+    let h = find(
+      await this.req("GET", `messages/${gid}`, {
+        query: { format: "metadata", metadataHeaders: "Message-ID", fields: "payload/headers" },
+      })
+    );
+    // Por si el filtro de cabeceras no casa con cómo la escribió el remitente.
+    h ??= find(
+      await this.req("GET", `messages/${gid}`, {
+        query: { format: "metadata", fields: "payload/headers" },
+      })
+    );
     return h ? h.value.trim().replace(/^<|>$/g, "") : "";
   }
 

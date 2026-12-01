@@ -52,6 +52,13 @@ async function ensureMenus(force = false) {
 
 engine.onLabelsChanged(() => ensureMenus().catch(console.error));
 
+// Avisa a los correos abiertos para que repinten su franja de etiquetas.
+engine.onMessagesChanged(async () => {
+  for (const tab of await messenger.tabs.query({})) {
+    messenger.tabs.sendMessage(tab.id, { cmd: "labelsChanged" }).catch(() => {});
+  }
+});
+
 async function selectedFromMenu(info) {
   const msgs = [];
   if (!info.selectedMessages) return msgs;
@@ -130,6 +137,15 @@ const commands = {
   updateLabel: ({ accountId, labelId, name, bg }) => engine.updateLabel(accountId, labelId, { name, bg }),
   deleteLabel: ({ accountId, labelId }) => engine.deleteLabel(accountId, labelId),
   state: async ({ messageIds }) => engine.stateFor(await getMessages(messageIds)),
+  // Etiquetas del correo que se está mostrando en la pestaña que pregunta.
+  displayedLabels: async (_msg, sender) => {
+    const tabId = sender?.tab?.id;
+    if (tabId == null) return { labels: [] };
+    const shown = (await messenger.messageDisplay.getDisplayedMessages(tabId)).messages || [];
+    if (shown.length !== 1) return { labels: [] };
+    const state = await engine.stateFor(shown);
+    return { labels: (state.labels || []).filter((l) => l.state === "all") };
+  },
   setLabel: async ({ accountId, messageIds, labelId, on }) => {
     const msgs = (await getMessages(messageIds)).filter((m) => m.folder?.accountId === accountId);
     const res = await engine.modifyMessages(accountId, msgs, on ? [labelId] : [], on ? [] : [labelId]);
@@ -137,11 +153,11 @@ const commands = {
   },
 };
 
-messenger.runtime.onMessage.addListener((msg) => {
+messenger.runtime.onMessage.addListener((msg, sender) => {
   const fn = commands[msg?.cmd];
   if (!fn) return undefined;
   return Promise.resolve()
-    .then(() => fn(msg))
+    .then(() => fn(msg, sender))
     .then(
       (res) => ({ ok: true, ...(res || {}) }),
       (e) => ({ ok: false, error: String(e?.message || e) })

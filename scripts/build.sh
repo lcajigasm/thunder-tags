@@ -19,7 +19,7 @@ out="$PWD/dist/thunder-tags-${version}.xpi"
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 
-cp -R manifest.json background.js src shared popup options icons _locales LICENSE "$stage/"
+cp -R manifest.json background.js src shared popup options display icons _locales LICENSE "$stage/"
 
 if [ -n "${GOOGLE_CLIENT_ID:-}" ] && [ -n "${GOOGLE_CLIENT_SECRET:-}" ]; then
   node -e '

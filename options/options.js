@@ -61,6 +61,18 @@ function statusText(a) {
   return t("statusSynced", [new Date(a.lastSync).toLocaleTimeString()]);
 }
 
+/** Resumen de lo sincronizado, para saber si las etiquetas llegan a Thunderbird. */
+function statsNode(a) {
+  const s = a.stats;
+  if (!a.connected || !s || !a.lastSync) return null;
+  const lines = [t("statsGmail", [String(s.gmail)])];
+  if (s.applied) lines.push(t("statsApplied", [String(s.matched), String(s.scanned), String(s.folders)]));
+  if (s.noId) lines.push(t("statsNoId", [String(s.noId)]));
+  const nodes = [el("div", { class: "muted" }, lines.join(" · "))];
+  if (s.failed) nodes.push(el("div", { class: "error" }, t("statsFailed", [String(s.failed), s.error || ""])));
+  return el("div", {}, ...nodes);
+}
+
 let accountsSig = "";
 function renderAccounts() {
   const box = $("accounts");
@@ -93,7 +105,8 @@ function renderAccounts() {
         el("div", { class: "info" },
           el("div", { class: "name" }, a.name),
           el("div", { class: "muted" }, who),
-          el("div", { class: a.status.error || a.needsReauth ? "error" : "muted" }, statusText(a))
+          el("div", { class: a.status.error || a.needsReauth ? "error" : "muted" }, statusText(a)),
+          statsNode(a)
         ),
         el("div", { class: "actions" }, ...actions)
       );

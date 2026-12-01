@@ -10,7 +10,8 @@ A **Thunderbird** extension that brings **Gmail labels** into the mail client: i
 
 ## Features
 
-- **See labels in the message list and on the message.** Every Gmail label is mirrored as a native Thunderbird tag with its color, so it shows up in the “Tags” column, in the message header, and works with the quick filter, searches and saved folders.
+- **See labels in the message list.** Every Gmail label is mirrored as a native Thunderbird tag with its color: label names in the “Tags” column of the table view, colored dots on each card in the cards view. They also work with the quick filter, searches and saved folders.
+- **See labels on the open message**, as a row of colored chips above the message body and as tags in the message header.
 - **Apply and remove labels**, in three ways:
   - the **Labels** button in the message header (or in the main toolbar, for the list selection), with a search box;
   - the **Gmail labels** context menu of the message list, including multi-selection;
@@ -47,15 +48,20 @@ The first sync then starts. With many labeled messages it can take a few minutes
 
 > **If you see “Before connecting, enter your Google OAuth client below”**, the package you installed has no built-in OAuth client (for instance, because you built it yourself). Follow [Google OAuth client](#google-oauth-client) and paste the ID and secret into the “Own OAuth client” section.
 
-### 2. Show the tags column
+### 2. Show labels in the message list
 
-If you don't see it in the message list: click the column picker in the list header → **Tags**.
+- **Table view**: click the column picker in the list header → **Tags** to see the label names.
+- **Cards view**: each card shows up to three colored dots, one per label (hover for the names). Thunderbird does not show tag names on cards; switch to the table view (message list header → display options) if you want them.
+
+### 3. Check that it is working
+
+Under the account, the options page shows how many labeled messages Gmail reported and how many of them were found and tagged in Thunderbird. A message can only be tagged once Thunderbird has downloaded its headers, so folders you have never opened may not count yet.
 
 ## Usage
 
 | I want to… | How |
 | --- | --- |
-| See a message's labels | “Tags” column of the list, and the message header |
+| See a message's labels | “Tags” column or card dots in the list; chips above the body of the open message |
 | Add or remove a label | **Labels** button on the message, or right-click in the list → **Gmail labels** |
 | Label several messages | Select them and use the context menu or the **Labels** button in the main toolbar |
 | Create a label | Type the name in the **Labels** search box and press Enter, or Options → Labels |
@@ -150,6 +156,7 @@ src/oauth.js         OAuth 2.0 flow with PKCE
 src/credentials.js   built-in OAuth client (filled in by the build)
 src/gmail.js         Gmail API client
 src/engine.js        cache, sync and Thunderbird tags
+display/             script that shows the label chips on the open message
 popup/               the “Labels” button popup
 options/             options page
 shared/              shared helpers and styles
