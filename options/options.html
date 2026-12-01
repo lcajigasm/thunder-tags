@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Thunder Tags</title>
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Thunder Tags</h1>
+      <p class="muted" data-i18n="optIntro"></p>
+      <p id="error" class="error" hidden></p>
+
+      <section>
+        <h2 data-i18n="optCredentials"></h2>
+        <p class="muted" data-i18n="optCredentialsHelp"></p>
+        <ol class="muted steps">
+          <li data-i18n="optStep1"></li>
+          <li data-i18n="optStep2"></li>
+          <li data-i18n="optStep3"></li>
+          <li data-i18n="optStep4"></li>
+        </ol>
+        <form id="credentials" class="grid">
+          <label for="clientId" data-i18n="optClientId"></label>
+          <input id="clientId" type="text" autocomplete="off" spellcheck="false" />
+          <label for="clientSecret" data-i18n="optClientSecret"></label>
+          <input id="clientSecret" type="password" autocomplete="off" spellcheck="false" />
+          <span></span>
+          <div><button class="primary" data-i18n="save"></button> <span id="credSaved" class="muted"></span></div>
+        </form>
+      </section>
+
+      <section>
+        <h2 data-i18n="optAccounts"></h2>
+        <div id="accounts"></div>
+      </section>
+
+      <section id="labelsSection" hidden>
+        <h2 data-i18n="optLabels"></h2>
+        <select id="accountSelect" hidden></select>
+        <form id="newLabel" class="row">
+          <button type="button" class="swatch" id="newColor" data-i18n-title="optColor"></button>
+          <input id="newName" type="text" data-i18n-placeholder="optNewLabel" autocomplete="off" />
+          <button class="primary" data-i18n="create"></button>
+        </form>
+        <p class="muted" data-i18n="optNestedHint"></p>
+        <div id="labels"></div>
+      </section>
+
+      <section>
+        <h2 data-i18n="optSettings"></h2>
+        <form id="settings" class="grid">
+          <label for="syncMinutes" data-i18n="optSyncMinutes"></label>
+          <input id="syncMinutes" type="number" min="1" max="720" />
+          <label for="maxPerLabel" data-i18n="optMaxPerLabel"></label>
+          <input id="maxPerLabel" type="number" min="0" step="500" />
+          <span></span>
+          <label class="check"><input id="pushNativeTags" type="checkbox" /> <span data-i18n="optPushNative"></span></label>
+          <span></span>
+          <div><button class="primary" data-i18n="save"></button> <span id="settingsSaved" class="muted"></span></div>
+        </form>
+      </section>
+    </main>
+
+    <div id="palette" class="palette" hidden></div>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

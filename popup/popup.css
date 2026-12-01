@@ -1,0 +1,64 @@
+body {
+  width: 300px;
+  padding: 10px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#filter {
+  width: 100%;
+}
+
+#labels {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+#labels li label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#labels li label:hover {
+  background: var(--panel);
+}
+
+#labels li.busy {
+  opacity: 0.5;
+}
+
+#labels input {
+  margin: 0;
+  flex: none;
+}
+
+.create {
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notice {
+  margin: 8px 0;
+  line-height: 1.4;
+}
+
+.error {
+  margin: 8px 0 0;
+}

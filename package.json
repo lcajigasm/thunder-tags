@@ -1,0 +1,11 @@
+{
+  "name": "thunder-tags",
+  "private": true,
+  "type": "module",
+  "description": "Extensión de Thunderbird para ver y gestionar las etiquetas de Gmail",
+  "license": "MIT",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "bash scripts/build.sh"
+  }
+}

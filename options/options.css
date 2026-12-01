@@ -1,0 +1,152 @@
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+  line-height: 1.45;
+}
+
+h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+section {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+section > p:first-of-type {
+  margin-top: 0;
+}
+
+.steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.row input[type="text"] {
+  flex: 1;
+}
+
+.check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.account:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.account .info {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.account .name {
+  font-weight: 600;
+}
+
+.account .actions {
+  display: flex;
+  gap: 6px;
+}
+
+#accountSelect {
+  margin-bottom: 10px;
+}
+
+#labels {
+  margin-top: 8px;
+}
+
+.label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 0;
+  border-top: 1px solid var(--border);
+}
+
+.label input[type="text"] {
+  flex: 1;
+}
+
+.label .count {
+  flex: none;
+  min-width: 48px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--chip);
+}
+
+.palette {
+  position: absolute;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(8, 22px);
+  gap: 5px;
+  padding: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 25%);
+}
+
+.palette button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.palette .none {
+  grid-column: 1 / -1;
+  width: auto;
+  height: auto;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+button.danger {
+  color: var(--danger);
+}

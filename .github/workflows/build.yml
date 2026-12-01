@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobaciones estáticas
+        run: npm run check
+
+      - name: La etiqueta coincide con la versión del manifest
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión $version de manifest.json"
+            exit 1
+          fi
+
+      - name: Empaquetar .xpi
+        id: build
+        run: |
+          xpi=$(npm run -s build)
+          cp "$xpi" dist/thunder-tags.xpi
+          echo "xpi=$xpi" >> "$GITHUB_OUTPUT"
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: thunder-tags-xpi
+          path: ${{ steps.build.outputs.xpi }}
+          if-no-files-found: error
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "${{ steps.build.outputs.xpi }}" dist/thunder-tags.xpi \
+            --title "Thunder Tags $GITHUB_REF_NAME" --generate-notes

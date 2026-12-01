@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../shared/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <span id="summary" class="muted"></span>
+      <button id="manage" class="link" data-i18n="manageLabels"></button>
+    </header>
+    <p id="notice" class="notice" hidden></p>
+    <div id="main" hidden>
+      <input id="filter" type="search" data-i18n-placeholder="filterOrCreate" autocomplete="off" />
+      <ul id="labels"></ul>
+      <button id="create" class="create" hidden></button>
+    </div>
+    <p id="error" class="error" hidden></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
