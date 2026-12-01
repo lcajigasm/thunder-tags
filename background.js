@@ -150,9 +150,13 @@ messenger.runtime.onMessage.addListener((msg) => {
 
 // ------------------------------------------------------------------- arranque
 
-messenger.runtime.onInstalled.addListener(({ reason }) => {
+// Tras instalar o actualizar, si aún no hay ninguna cuenta conectada se abre
+// la página de opciones para que el usuario pueda conectarla.
+messenger.runtime.onInstalled.addListener(async ({ reason }) => {
   ensureMenus(true).catch(console.error);
-  if (reason === "install") messenger.runtime.openOptionsPage();
+  if (reason !== "install" && reason !== "update") return;
+  await engine.load();
+  if (!engine.connectedAccounts().length) messenger.runtime.openOptionsPage();
 });
 
 ensureAlarm().catch(console.error);
