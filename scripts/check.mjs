@@ -33,6 +33,9 @@ const referenced = [
   manifest.action.default_icon,
   manifest.message_display_action.default_popup,
   manifest.message_display_action.default_icon,
+  ...[manifest.action, manifest.message_display_action].flatMap((a) =>
+    (a.theme_icons ?? []).flatMap((i) => [i.dark, i.light])
+  ),
   manifest.options_ui.page,
   ...Object.values(manifest.icons),
   ...manifest.message_display_scripts.flatMap((s) => s.js),
