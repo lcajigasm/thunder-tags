@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "default_locale": "es",
   "browser_specific_settings": {
     "gecko": {
@@ -40,12 +40,20 @@
     "default_title": "__MSG_actionTitle__",
     "default_label": "__MSG_actionLabel__",
     "default_icon": "icons/tag.svg",
+    "theme_icons": [
+      { "dark": "icons/tag-dark.svg", "light": "icons/tag-light.svg", "size": 16 },
+      { "dark": "icons/tag-dark.svg", "light": "icons/tag-light.svg", "size": 32 }
+    ],
     "default_popup": "popup/popup.html"
   },
   "message_display_action": {
     "default_title": "__MSG_actionTitle__",
     "default_label": "__MSG_actionLabel__",
     "default_icon": "icons/tag.svg",
+    "theme_icons": [
+      { "dark": "icons/tag-dark.svg", "light": "icons/tag-light.svg", "size": 16 },
+      { "dark": "icons/tag-dark.svg", "light": "icons/tag-light.svg", "size": 32 }
+    ],
     "default_popup": "popup/popup.html"
   },
   "message_display_scripts": [
